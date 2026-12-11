@@ -98,6 +98,19 @@ print("3 小时后: ~\(inThreeHours.plasmaRoundedMg) mg，高于 50 mg: \(inThre
 
 </details>
 
+## 科学文献与标准来源
+
+`CaffeineKinetics` 的每一项计算常数与生理阈值均对应同行评审文献或权威食品安全指南：
+
+| 参数 / 衡量标准 | 同行评审文献 / 权威来源 |
+|---|---|
+| 口服吸收达峰与生物利用度（`k_a = 4.6 h⁻¹`，约 47 min 达峰） | Blanchard & Sawers (1983). *The absolute bioavailability of caffeine in man*. Eur. J. Clin. Pharmacol., 24(1), 93–98. [doi:10.1007/BF00613933](https://doi.org/10.1007/BF00613933) |
+| CYP1A2 半衰期（`t½ ≈ 5 h`，健康成人 3–7 h 个体范围） | Nehlig (2018). *Interindividual Differences in Caffeine Metabolism and Factors Driving Caffeine Consumption*. Pharmacological Reviews, 70(2), 384–411. [doi:10.1124/pr.117.014407](https://doi.org/10.1124/pr.117.014407) |
+| 阿拉比卡豆咖啡因含量与冲煮萃取率（~8 mg/g） | Olechno et al. (2021). *Influence of Various Factors on Caffeine Content in Coffee Brews*. Foods, 10(6), 1208. [doi:10.3390/foods10061208](https://doi.org/10.3390/foods10061208) |
+| 健康成人每日参考上限（`400 mg/天`） | EFSA NDA Panel (2015). *Scientific Opinion on the safety of caffeine*. EFSA Journal, 13(5), 4102. [doi:10.2903/j.efsa.2015.4102](https://doi.org/10.2903/j.efsa.2015.4102) |
+| 睡前代谢与 `50 mg` 睡眠安全线（`clearBy`） | Drake et al. (2013). *Caffeine Effects on Sleep Taken 0, 3, or 6 Hours before Going to Bed*. J. Clin. Sleep Med., 9(11), 1195–1200. [doi:10.5664/jcsm.3170](https://doi.org/10.5664/jcsm.3170)；Gardiner et al. (2023). *The effect of caffeine on subsequent sleep: A systematic review and meta-analysis*. Sleep Medicine Reviews, 69, 101764. [doi:10.1016/j.smrv.2023.101764](https://doi.org/10.1016/j.smrv.2023.101764) |
+| 自主神经与 HRV 影响（`≥ 80 mg` 明显区间） | Koenig et al. (2013). *Impact of Caffeine on Heart Rate Variability: A Systematic Review*. J. Caffeine Research, 3(1), 22–37. [doi:10.1089/jcr.2013.0009](https://doi.org/10.1089/jcr.2013.0009) |
+
 ## 本地验证
 
 ```bash
