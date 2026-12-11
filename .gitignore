@@ -1,0 +1,11 @@
+.DS_Store
+.build/
+.swiftpm/
+Package.resolved
+*.xcodeproj
+*.xcworkspace
+.agent-memory/
+idea.md
+ROADMAP*
+PLAN*
+notes/

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="360" viewBox="0 0 960 360" role="img" aria-label="CaffeineKinetics Swift 6.2 Bateman pharmacokinetic curve engine">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111116"/>
+      <stop offset="55%" stop-color="#0b0b0f"/>
+      <stop offset="100%" stop-color="#151218"/>
+    </linearGradient>
+    <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.34"/>
+      <stop offset="70%" stop-color="#f59e0b" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.0"/>
+    </linearGradient>
+    <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="50%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="959" height="359" rx="20" fill="url(#bg)" stroke="#272732"/>
+
+  <!-- Subtle Grid -->
+  <g stroke="#1e1e29" stroke-width="1">
+    <line x1="56" y1="110" x2="904" y2="110" stroke-dasharray="3 5"/>
+    <line x1="56" y1="175" x2="904" y2="175" stroke-dasharray="3 5"/>
+    <line x1="56" y1="240" x2="904" y2="240" stroke-dasharray="4 4" stroke="#38bdf8" stroke-opacity="0.45"/>
+    <line x1="56" y1="295" x2="904" y2="295"/>
+  </g>
+
+  <!-- Header Badges -->
+  <text x="56" y="54" fill="#f8fafc" font-size="24" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">CaffeineKinetics</text>
+  <text x="56" y="78" fill="#94a3b8" font-size="13.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">One-compartment Bateman oral absorption &amp; elimination model in pure Swift 6.2</text>
+
+  <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="600">
+    <rect x="646" y="34" width="84" height="24" rx="12" fill="#f59e0b" fill-opacity="0.16" stroke="#f59e0b" stroke-opacity="0.45"/>
+    <text x="688" y="50" text-anchor="middle" fill="#fbbf24">Swift 6.2</text>
+
+    <rect x="740" y="34" width="66" height="24" rx="12" fill="#38bdf8" fill-opacity="0.14" stroke="#38bdf8" stroke-opacity="0.4"/>
+    <text x="773" y="50" text-anchor="middle" fill="#7dd3fc">MIT</text>
+
+    <rect x="816" y="34" width="88" height="24" rx="12" fill="#34d399" fill-opacity="0.14" stroke="#34d399" stroke-opacity="0.4"/>
+    <text x="860" y="50" text-anchor="middle" fill="#6ee7b7">0 Deps</text>
+  </g>
+
+  <!-- 50mg Sleep Threshold Label -->
+  <text x="900" y="233" text-anchor="end" fill="#7dd3fc" font-size="11" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">50 mg · Sleep-Friendly Cutoff</text>
+
+  <!-- Bateman Curve Area & Stroke (two stacked 18g Arabica doses) -->
+  <path d="M 56 295 L 116 295 C 128 295 142 184 166 174 C 194 162 246 196 312 220 C 330 225 344 132 372 122 C 406 110 478 158 564 198 C 656 240 762 266 904 282 L 904 295 Z" fill="url(#areaGrad)"/>
+  <path d="M 56 295 L 116 295 C 128 295 142 184 166 174 C 194 162 246 196 312 220 C 330 225 344 132 372 122 C 406 110 478 158 564 198 C 656 240 762 266 904 282" fill="none" stroke="url(#lineGrad)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Cup Markers -->
+  <circle cx="116" cy="295" r="4.5" fill="#fbbf24"/>
+  <text x="116" y="316" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">08:30 · 18g</text>
+
+  <circle cx="312" cy="220" r="4.5" fill="#fbbf24"/>
+  <text x="312" y="316" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">13:30 · 18g</text>
+
+  <!-- Active Scrubber Marker at Peak -->
+  <line x1="372" y1="98" x2="372" y2="295" stroke="#f97316" stroke-opacity="0.55" stroke-width="1.4" stroke-dasharray="3 3"/>
+  <circle cx="372" cy="122" r="11" fill="#f97316" fill-opacity="0.24"/>
+  <circle cx="372" cy="122" r="5" fill="#f97316" stroke="#ffffff" stroke-width="2"/>
+  <rect x="386" y="92" width="166" height="44" rx="10" fill="#181822" stroke="#323246"/>
+  <text x="398" y="110" fill="#fbbf24" font-size="12" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">~198 mg · Peak</text>
+  <text x="398" y="126" fill="#94a3b8" font-size="10.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">14:17 · dC/dt ≈ 0 mg/h</text>
+
+  <!-- Sleep Crossing Marker -->
+  <circle cx="660" cy="240" r="5" fill="#0b0b0f" stroke="#7dd3fc" stroke-width="2.2"/>
+  <text x="660" y="316" text-anchor="middle" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">&lt;50 mg · 22:45</text>
+
+  <!-- Formula Footer -->
+  <text x="56" y="344" fill="#cbd5e1" font-size="11.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">C(t) = Σ Dᵢ · [kₐ / (kₐ − kₑ)] · (e^(−kₑ·tᵢ) − e^(−kₐ·tᵢ))   ·   kₐ = 4.6 h⁻¹   ·   t½ = 5.0 h</text>
+</svg>

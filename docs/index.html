@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CaffeineKinetics — Open-Source Swift 6.2 Bateman Caffeine Engine</title>
+  <meta name="description" content="Zero-dependency Swift 6.2 library for modeling oral caffeine absorption, multi-dose superposition, and half-life elimination with the Bateman equation." />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0b0f;
+      --surface: #13131b;
+      --surface-2: #191924;
+      --border: #272736;
+      --border-strong: #37374b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --orange: #f97316;
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.15);
+      --teal: #34d399;
+      --red: #fb7185;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 50% -10%, rgba(245, 158, 11, 0.12), transparent 46%), var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+
+    /* Top Nav */
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11, 11, 15, 0.82);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 58px; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--amber), var(--orange));
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.65);
+    }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .nav-link { font-size: 13px; color: var(--muted); padding: 6px 10px; border-radius: 999px; transition: .15s; }
+    .nav-link:hover { color: var(--text); background: var(--surface-2); }
+    .lang-btn {
+      font-family: var(--mono); font-size: 12px; font-weight: 600;
+      background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border-strong); border-radius: 999px;
+      padding: 5px 11px; cursor: pointer;
+    }
+    .lang-btn:hover { border-color: var(--amber); }
+
+    /* Hero */
+    .hero { padding: 54px 0 34px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .badge {
+      font-family: var(--mono); font-size: 11.5px; font-weight: 600;
+      padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--border-strong); background: var(--surface);
+      color: var(--muted);
+    }
+    .badge.amber { color: #fbbf24; background: var(--amber-soft); border-color: rgba(245, 158, 11, 0.4); }
+    .badge.sky { color: #7dd3fc; background: var(--sky-soft); border-color: rgba(56, 189, 248, 0.35); }
+    h1 {
+      font-size: clamp(30px, 5vw, 46px); line-height: 1.1; letter-spacing: -0.03em;
+      margin: 0 0 14px;
+    }
+    .hero-sub { font-size: 16.5px; color: var(--muted); max-width: 720px; margin: 0 0 22px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 14px; font-weight: 600; padding: 10px 16px; border-radius: 12px;
+      border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text);
+      cursor: pointer; transition: .15s;
+    }
+    .btn:hover { border-color: var(--amber); transform: translateY(-1px); }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--amber), var(--orange));
+      color: #0b0b0f; border-color: transparent;
+    }
+
+    /* Cards & Sections */
+    section { padding: 24px 0 34px; }
+    .section-title { font-size: 22px; letter-spacing: -0.02em; margin: 0 0 6px; }
+    .section-sub { color: var(--muted); font-size: 14.5px; margin: 0 0 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+    }
+
+    /* Lab Controls */
+    .lab-toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 16px;
+    }
+    .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill-btn {
+      font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px;
+      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+      cursor: pointer; transition: .15s;
+    }
+    .pill-btn.active {
+      background: var(--amber-soft); color: #fbbf24; border-color: rgba(245, 158, 11, 0.5);
+    }
+
+    /* Cup Chips */
+    .cups-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
+    .cup-chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--surface-2); border: 1px solid var(--border-strong);
+      border-radius: 12px; padding: 6px 10px; font-size: 12.5px; font-family: var(--mono);
+    }
+    .cup-chip input[type="time"], .cup-chip input[type="number"] {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 7px; padding: 3px 6px; font-family: var(--mono); font-size: 12px;
+    }
+    .cup-chip input[type="number"] { width: 54px; text-align: right; }
+    .cup-del {
+      background: none; border: none; color: var(--muted); cursor: pointer;
+      font-size: 15px; line-height: 1; padding: 2px 4px;
+    }
+    .cup-del:hover { color: var(--red); }
+
+    /* Telemetry Readouts */
+    .metrics-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px; margin-bottom: 14px;
+    }
+    .metric {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 14px;
+    }
+    .metric-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-family: var(--mono); }
+    .metric-val { font-size: 23px; font-weight: 700; font-family: var(--mono); margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .metric-sub { font-size: 12px; color: var(--muted); margin-top: 2px; font-family: var(--mono); }
+
+    /* Scrubber & SVG */
+    .scrub-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .scrub-bar label { font-size: 12.5px; color: var(--muted); font-family: var(--mono); white-space: nowrap; }
+    .scrub-bar input[type="range"] { flex: 1; accent-color: var(--amber); cursor: pointer; }
+    .chart-wrap {
+      background: #0d0d13; border: 1px solid var(--border);
+      border-radius: 16px; padding: 10px; position: relative;
+    }
+    #curveSvg { width: 100%; height: auto; display: block; touch-action: none; cursor: crosshair; }
+
+    /* Code & Formula Grid */
+    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    pre {
+      margin: 0; padding: 14px; border-radius: 12px;
+      background: #0d0d13; border: 1px solid var(--border);
+      font-family: var(--mono); font-size: 12.5px; overflow-x: auto; color: #e2e8f0;
+    }
+    .code-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px; gap: 8px;
+    }
+    .copy-btn {
+      font-family: var(--mono); font-size: 11.5px; padding: 4px 10px; border-radius: 8px;
+      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border-strong); cursor: pointer;
+    }
+    .copy-btn:hover { color: var(--text); border-color: var(--amber); }
+
+    /* Threshold table */
+    .thresh-list { display: grid; gap: 8px; margin-top: 12px; }
+    .thresh-item {
+      display: flex; align-items: baseline; gap: 12px;
+      padding: 8px 10px; border-radius: 10px; background: var(--surface-2);
+      font-size: 13.5px;
+    }
+    .thresh-val { font-family: var(--mono); font-weight: 700; min-width: 72px; }
+
+    /* Cadence & Footer */
+    #cadenceSvg { width: 100%; height: auto; display: block; }
+    .changelog-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; font-size: 14px; color: var(--muted); }
+    .changelog-list strong { color: var(--text); font-family: var(--mono); }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 26px 0 42px; color: var(--muted); font-size: 13px;
+    }
+    .footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+
+    @media (max-width: 760px) {
+      .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>CaffeineKinetics</span>
+      </div>
+      <div class="nav-right">
+        <a class="nav-link" href="#playground" data-i18n="nav.lab">Playground</a>
+        <a class="nav-link" href="#swiftpm" data-i18n="nav.install">SwiftPM</a>
+        <a class="nav-link" href="#cadence" data-i18n="nav.changelog">Changelog</a>
+        <a class="nav-link" href="https://github.com/LeiZiKang/CaffeineKinetics" target="_blank" rel="noopener">GitHub</a>
+        <button id="langToggle" class="lang-btn" type="button">中文</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="badges">
+        <span class="badge amber">Swift 6.2 · Strict Concurrency</span>
+        <span class="badge sky">MIT License</span>
+        <span class="badge">Zero Dependencies</span>
+        <span class="badge">iOS 26 · watchOS 26 · macOS 26</span>
+      </div>
+      <h1 data-i18n="hero.title">Transparent Bateman caffeine pharmacokinetics in pure Swift.</h1>
+      <p class="hero-sub" data-i18n="hero.sub">
+        Model real oral absorption (~47 min peak), multi-cup superposition, CYP1A2 half-life clearance, and &lt; 50 mg sleep cutoffs — built for instant Digital Crown scrubbers and interactive charts.
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="#playground" data-i18n="hero.ctaLab">Try Live Curve Lab</a>
+        <a class="btn" href="https://github.com/LeiZiKang/CaffeineKinetics" target="_blank" rel="noopener" data-i18n="hero.ctaGithub">View on GitHub →</a>
+      </div>
+    </section>
+
+    <section id="playground">
+      <h2 class="section-title" data-i18n="lab.title">Interactive Bateman Curve Playground</h2>
+      <p class="section-sub" data-i18n="lab.sub">Edit cup times or roasted Arabica bean weights (8 mg/g), switch CYP1A2 half-life, and drag across the chart to inspect any minute.</p>
+
+      <div class="card">
+        <div class="lab-toolbar">
+          <div class="pill-group" id="presetGroup">
+            <button type="button" class="pill-btn active" data-preset="workday" data-i18n="preset.workday">Workday Double</button>
+            <button type="button" class="pill-btn" data-preset="morning" data-i18n="preset.morning">Single Morning</button>
+            <button type="button" class="pill-btn" data-preset="late" data-i18n="preset.late">Late Stacked</button>
+          </div>
+          <div class="pill-group" id="hlGroup">
+            <button type="button" class="pill-btn" data-hl="3.5" data-i18n="hl.fast">Fast 3.5h</button>
+            <button type="button" class="pill-btn active" data-hl="5" data-i18n="hl.std">Standard 5h</button>
+            <button type="button" class="pill-btn" data-hl="7" data-i18n="hl.slow">Slow 7h</button>
+          </div>
+        </div>
+
+        <div class="cups-row" id="cupsRow"></div>
+
+        <div class="metrics-grid">
+          <div class="metric">
+            <div class="metric-label" data-i18n="m.time">Selected Time</div>
+            <div class="metric-val" id="mTime">14:45</div>
+            <div class="metric-sub" id="mPhase">Peak</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label" data-i18n="m.plasma">Active Plasma</div>
+            <div class="metric-val" id="mMg" style="color:#fbbf24">~198 mg</div>
+            <div class="metric-sub" id="mPeak">Peak ~198 mg</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label" data-i18n="m.rate">Rate (dC/dt)</div>
+            <div class="metric-val" id="mRate">0 mg/h</div>
+            <div class="metric-sub" id="mSlope">Near peak</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label" data-i18n="m.sleep">&lt; 50 mg Sleep Line</div>
+            <div class="metric-val" id="mClear" style="color:#7dd3fc">22:50</div>
+            <div class="metric-sub" id="mMargin">+148 mg above 50</div>
+          </div>
+        </div>
+
+        <div class="scrub-bar">
+          <label for="timeSlider" data-i18n="lab.scrub">Scrub clock</label>
+          <input id="timeSlider" type="range" min="6" max="30" step="0.05" value="14.75" />
+        </div>
+
+        <div class="chart-wrap">
+          <svg id="curveSvg" viewBox="0 0 880 300" role="img" aria-label="Interactive Bateman caffeine absorption and elimination curve"></svg>
+        </div>
+      </div>
+    </section>
+
+    <section id="swiftpm">
+      <div class="two-col">
+        <div class="card">
+          <div class="code-head">
+            <h3 style="margin:0;font-size:17px;" data-i18n="code.spmTitle">Install with SwiftPM</h3>
+            <button class="copy-btn" type="button" data-copy="spmCode" data-i18n="btn.copy">Copy</button>
+          </div>
+          <pre id="spmCode">dependencies: [
+    .package(
+        url: "https://github.com/LeiZiKang/CaffeineKinetics.git",
+        from: "1.0.0"
+    )
+]</pre>
+          <div class="code-head" style="margin-top:16px;">
+            <h3 style="margin:0;font-size:17px;" data-i18n="code.usageTitle">Evaluate &amp; Scrub in Swift</h3>
+            <button class="copy-btn" type="button" data-copy="usageCode" data-i18n="btn.copy">Copy</button>
+          </div>
+          <pre id="usageCode">import CaffeineKinetics
+
+let doses = [
+    CaffeineDose(date: t0, beanGrams: 18),
+    CaffeineDose(date: t1, beanGrams: 18)
+]
+
+let report = CaffeineKinetics.evaluate(doses: doses, at: now)
+let snap = CaffeineKinetics.snapshot(
+    doses: doses,
+    at: scrubbedDate,
+    parameters: .standard
+)</pre>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 8px;font-size:17px;" data-i18n="math.title">One-Compartment Bateman Equation</h3>
+          <p style="margin:0 0 12px;color:var(--muted);font-size:14px;" data-i18n="math.desc">
+            Each oral dose absorbs at k_a = 4.6 h⁻¹ (peaking at ~47 min) and clears at k_e = ln(2) / t½. Multiple cups superpose linearly over the lookback window.
+          </p>
+          <pre>C(t) = Σ Dᵢ · [kₐ / (kₐ − kₑ)] · (e^(−kₑ·tᵢ) − e^(−kₐ·tᵢ))
+dC/dt = Σ Dᵢ · [kₐ / (kₐ − kₑ)] · (kₐ·e^(−kₐ·tᵢ) − kₑ·e^(−kₑ·tᵢ))</pre>
+          <div class="thresh-list">
+            <div class="thresh-item"><span class="thresh-val" style="color:var(--red)">400 mg/d</span><span data-i18n="t.400">FDA / EFSA healthy adult daily intake reference.</span></div>
+            <div class="thresh-item"><span class="thresh-val" style="color:var(--orange)">≥ 80 mg</span><span data-i18n="t.80">Notable sympathetic tone / temporary HRV dip zone.</span></div>
+            <div class="thresh-item"><span class="thresh-val" style="color:var(--sky)">50 mg</span><span data-i18n="t.50">Sleep-friendly cutoff driving clearBy projection.</span></div>
+            <div class="thresh-item"><span class="thresh-val" style="color:var(--teal)">15 mg</span><span data-i18n="t.15">Cleared floor (~half a decaf cup) to silence carryover noise.</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cadence">
+      <h2 class="section-title" data-i18n="cadence.title">Changelog &amp; Update Cadence</h2>
+      <p class="section-sub" data-i18n="cadence.sub">Auto-generated directly from git commit history and CHANGELOG.md.</p>
+      <div class="card">
+        <svg id="cadenceSvg" viewBox="0 0 840 190" role="img" aria-label="Update cadence chart"></svg>
+        <ul class="changelog-list">
+          <li><strong>v1.0.0 (2026-12-12)</strong> — <span data-i18n="cl.v100">Initial open-source Swift 6.2 release: Bateman superposition engine, CYP1A2 presets, single-point snapshot scrubber API, Swift Testing suite, and interactive bilingual playground.</span></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-row">
+      <span>CaffeineKinetics · MIT License · Copyright © 2026 Levi</span>
+      <span data-i18n="footer.note">Wellness &amp; educational pharmacokinetic model — not a medical device.</span>
+    </div>
+  </footer>
+
+  <script>
+    const I18N = {
+      en: {
+        "nav.lab": "Playground", "nav.install": "SwiftPM", "nav.changelog": "Changelog",
+        "hero.title": "Transparent Bateman caffeine pharmacokinetics in pure Swift.",
+        "hero.sub": "Model real oral absorption (~47 min peak), multi-cup superposition, CYP1A2 half-life clearance, and < 50 mg sleep cutoffs — built for instant Digital Crown scrubbers and interactive charts.",
+        "hero.ctaLab": "Try Live Curve Lab", "hero.ctaGithub": "View on GitHub →",
+        "lab.title": "Interactive Bateman Curve Playground",
+        "lab.sub": "Edit cup times or roasted Arabica bean weights (8 mg/g), switch CYP1A2 half-life, and drag across the chart to inspect any minute.",
+        "preset.workday": "Workday Double", "preset.morning": "Single Morning", "preset.late": "Late Stacked",
+        "hl.fast": "Fast 3.5h", "hl.std": "Standard 5h", "hl.slow": "Slow 7h",
+        "m.time": "Selected Time", "m.plasma": "Active Plasma", "m.rate": "Rate (dC/dt)", "m.sleep": "< 50 mg Sleep Line",
+        "lab.scrub": "Scrub clock", "btn.addCup": "+ Add Cup", "btn.copy": "Copy", "btn.copied": "Copied",
+        "code.spmTitle": "Install with SwiftPM", "code.usageTitle": "Evaluate & Scrub in Swift",
+        "math.title": "One-Compartment Bateman Equation",
+        "math.desc": "Each oral dose absorbs at k_a = 4.6 h⁻¹ (peaking at ~47 min) and clears at k_e = ln(2) / t½. Multiple cups superpose linearly over the lookback window.",
+        "t.400": "FDA / EFSA healthy adult daily intake reference.",
+        "t.80": "Notable sympathetic tone / temporary HRV dip zone.",
+        "t.50": "Sleep-friendly cutoff driving clearBy projection.",
+        "t.15": "Cleared floor (~half a decaf cup) to silence carryover noise.",
+        "cadence.title": "Changelog & Update Cadence",
+        "cadence.sub": "Auto-generated directly from git commit history and CHANGELOG.md.",
+        "cl.v100": "Initial open-source Swift 6.2 release: Bateman superposition engine, CYP1A2 presets, single-point snapshot scrubber API, Swift Testing suite, and interactive bilingual playground.",
+        "footer.note": "Wellness & educational pharmacokinetic model — not a medical device.",
+        phase: { clear: "Clear", onset: "Onset · Absorbing", peak: "Peak Window", decay: "Decay · Clearing", tail: "Tail · Below 50 mg" },
+        slopeRise: "Absorbing into plasma", slopePeak: "Near peak plateau", slopeFall: "Clearing steadily",
+        above50: (n) => `+${n} mg above 50`, below50: (n) => `${n} mg below 50 (sleep-friendly)`,
+        alreadyBelow: "Below 50 mg", peakFmt: (mg, t) => `Peak ~${mg} mg @ ${t}`, nextDay: " (+1d)"
+      },
+      zh: {
+        "nav.lab": "曲线实验室", "nav.install": "SwiftPM 安装", "nav.changelog": "更新日志",
+        "hero.title": "纯 Swift 6.2 编写的透明 Bateman 咖啡因代谢引擎。",
+        "hero.sub": "真实建模口服吸收爬坡（约 47 分钟达峰）、多杯叠加、CYP1A2 个体半衰期衰减与 50 mg 睡眠安全线——专为手表表冠游标与交互图表打造。",
+        "hero.ctaLab": "试玩交互曲线", "hero.ctaGithub": "前往 GitHub →",
+        "lab.title": "交互式 Bateman 咖啡因曲线实验室",
+        "lab.sub": "修改饮用时刻或烘焙阿拉比卡豆重（8 mg/g）、切换 CYP1A2 代谢速度，拖动曲线或滑块查看任意分钟的实时读数。",
+        "preset.workday": "工作日两杯", "preset.morning": "早间单杯", "preset.late": "下午续杯叠加",
+        "hl.fast": "快代谢 3.5h", "hl.std": "标准 5h", "hl.slow": "慢代谢 7h",
+        "m.time": "当前查看时刻", "m.plasma": "活跃血浆咖啡因", "m.rate": "变化速率 (dC/dt)", "m.sleep": "< 50 mg 睡眠安全线",
+        "lab.scrub": "拖动时间轴", "btn.addCup": "+ 加一杯", "btn.copy": "复制", "btn.copied": "已复制",
+        "code.spmTitle": "通过 SwiftPM 引入", "code.usageTitle": "Swift 调用与单点游标示例",
+        "math.title": "单室口服 Bateman 药代动力学方程",
+        "math.desc": "每杯按 k_a = 4.6 h⁻¹ 吸收（单杯约 47 分钟达峰），按 k_e = ln(2) / t½ 消除；回溯窗口内多杯线性叠加。",
+        "t.400": "FDA / EFSA 健康成人每日参考上限。",
+        "t.80": "明显交感神经兴奋 / HRV 暂时回落区间。",
+        "t.50": "睡眠友好阈值，决定 clearBy 预计回落时间。",
+        "t.15": "清零底噪线（约半杯低因咖啡），避免隔夜残留噪点。",
+        "cadence.title": "更新日志与提交节奏",
+        "cadence.sub": "由仓库 git log 与 CHANGELOG.md 自动生成。",
+        "cl.v100": "首个开源 Swift 6.2 正式版：Bateman 多杯叠加引擎、CYP1A2 半衰期预设、单点快照游标 API、Swift Testing 单测与中英双语交互实验室。",
+        "footer.note": "健康科普与药代动力学可视化模型，非医疗器械。",
+        phase: { clear: "已清零", onset: "吸收爬坡", peak: "达峰窗口", decay: "半衰期衰减", tail: "尾段 · 低于 50 mg" },
+        slopeRise: "正在吸收上升", slopePeak: "处于峰值平台", slopeFall: "正在平稳代谢",
+        above50: (n) => `高于睡眠线 +${n} mg`, below50: (n) => `低于睡眠线 ${n} mg（睡眠友好）`,
+        alreadyBelow: "已低于 50 mg", peakFmt: (mg, t) => `峰值 ~${mg} mg @ ${t}`, nextDay: "（次日）"
+      }
+    };
+
+    const KA = 4.6;
+    let lang = (navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en";
+    let halfLife = 5.0;
+    let cursorHour = 14.75;
+    let cups = [
+      { id: 1, hour: 8.5, grams: 18 },
+      { id: 2, hour: 13.75, grams: 18 }
+    ];
+    let nextId = 3;
+
+    const PRESETS = {
+      workday: { cups: [{ hour: 8.5, grams: 18 }, { hour: 13.75, grams: 18 }], cursor: 14.55 },
+      morning: { cups: [{ hour: 8.0, grams: 18 }], cursor: 8.8 },
+      late: { cups: [{ hour: 9.0, grams: 18 }, { hour: 14.0, grams: 20 }, { hour: 17.5, grams: 18 }], cursor: 18.3 }
+    };
+
+    function fmtClock(h) {
+      const nextDay = h >= 24;
+      const mod = ((h % 24) + 24) % 24;
+      const hh = Math.floor(mod);
+      const mm = Math.round((mod - hh) * 60) % 60;
+      return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}${nextDay ? I18N[lang].nextDay : ""}`;
+    }
+
+    function timeInputStr(h) {
+      const mod = ((h % 24) + 24) % 24;
+      const hh = Math.floor(mod);
+      const mm = Math.round((mod - hh) * 60) % 60;
+      return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+    }
+
+    function plasmaAt(hour) {
+      const ke = Math.LN2 / halfLife;
+      const scale = KA / (KA - ke);
+      let sum = 0;
+      for (const c of cups) {
+        const dt = hour - c.hour;
+        if (dt > 0 && dt <= 30) {
+          const mg = c.grams * 8 * scale * (Math.exp(-ke * dt) - Math.exp(-KA * dt));
+          if (mg > 0) sum += mg;
+        }
+      }
+      return sum;
+    }
+
+    function rateAt(hour) {
+      const ke = Math.LN2 / halfLife;
+      const scale = KA / (KA - ke);
+      let sum = 0;
+      for (const c of cups) {
+        const dt = hour - c.hour;
+        if (dt >= 0 && dt <= 30) {
+          sum += c.grams * 8 * scale * (KA * Math.exp(-KA * dt) - ke * Math.exp(-ke * dt));
+        }
+      }
+      return sum;
+    }
+
+    function findPeak() {
+      let peakMg = 0, peakH = null;
+      for (let h = 6; h <= 30; h += 1 / 12) {
+        const v = plasmaAt(h);
+        if (v > peakMg) { peakMg = v; peakH = h; }
+      }
+      return { peakMg, peakH };
+    }
+
+    function findClearBy(startH) {
+      if (plasmaAt(startH) <= 50) return null;
+      for (let h = startH; h <= startH + 24; h += 1 / 12) {
+        if (plasmaAt(h) <= 50) return h;
+      }
+      return startH + 24;
+    }
+
+    function classify(mg, rate, peakMg, peakH, hour) {
+      const prior = cups.filter((c) => c.hour <= hour).sort((a, b) => a.hour - b.hour);
+      if (!prior.length) return "clear";
+      const sinceLast = (hour - prior[prior.length - 1].hour) * 60;
+      if (sinceLast <= 15 && peakMg >= 30) return "onset";
+      if (mg < 15 && rate <= 0) return "clear";
+      if (rate > 25) return "onset";
+      if (peakH !== null && Math.abs((hour - peakH) * 60) <= 22 && mg >= 40) return "peak";
+      if (rate > 0 && mg >= 15) return "onset";
+      if (mg >= 50) return "decay";
+      return "tail";
+    }
+
+    function renderCups() {
+      const row = document.getElementById("cupsRow");
+      row.innerHTML = "";
+      cups.forEach((c) => {
+        const chip = document.createElement("div");
+        chip.className = "cup-chip";
+        chip.innerHTML = `
+          <span>☕</span>
+          <input type="time" value="${timeInputStr(c.hour)}" aria-label="Cup time" />
+          <input type="number" min="10" max="30" step="1" value="${c.grams}" aria-label="Bean grams" />
+          <span>g (${c.grams * 8}mg)</span>
+          <button class="cup-del" type="button" title="Remove">×</button>
+        `;
+        const [timeEl, gramsEl] = chip.querySelectorAll("input");
+        timeEl.addEventListener("change", () => {
+          const [hh, mm] = timeEl.value.split(":").map(Number);
+          if (!Number.isNaN(hh)) { c.hour = hh + (mm || 0) / 60; renderAll(); }
+        });
+        gramsEl.addEventListener("input", () => {
+          const v = Math.min(30, Math.max(10, Number(gramsEl.value) || 18));
+          c.grams = v;
+          chip.querySelectorAll("span")[1].textContent = `g (${v * 8}mg)`;
+          renderCurveAndMetrics();
+        });
+        chip.querySelector(".cup-del").addEventListener("click", () => {
+          cups = cups.filter((x) => x.id !== c.id);
+          renderAll();
+        });
+        row.appendChild(chip);
+      });
+      if (cups.length < 5) {
+        const addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.className = "pill-btn";
+        addBtn.textContent = I18N[lang]["btn.addCup"];
+        addBtn.addEventListener("click", () => {
+          const last = cups.length ? cups[cups.length - 1].hour : 8;
+          cups.push({ id: nextId++, hour: Math.min(22, Math.round((last + 3) * 2) / 2), grams: 18 });
+          renderAll();
+        });
+        row.appendChild(addBtn);
+      }
+    }
+
+    function renderCurveAndMetrics() {
+      const dict = I18N[lang];
+      const minH = 6, maxH = 30;
+      const mg = plasmaAt(cursorHour);
+      const rate = rateAt(cursorHour);
+      const { peakMg, peakH } = findPeak();
+      const clearH = findClearBy(Math.max(cursorHour, peakH ?? cursorHour));
+      const phase = classify(mg, rate, peakMg, peakH, cursorHour);
+
+      document.getElementById("mTime").textContent = fmtClock(cursorHour);
+      document.getElementById("mPhase").textContent = dict.phase[phase];
+      document.getElementById("mMg").textContent = `~${Math.round(mg)} mg`;
+      document.getElementById("mPeak").textContent = peakH !== null ? dict.peakFmt(Math.round(peakMg), fmtClock(peakH)) : "—";
+      const roundedRate = Math.round(rate);
+      document.getElementById("mRate").textContent = `${roundedRate > 0 ? "+" : ""}${roundedRate} mg/h`;
+      document.getElementById("mSlope").textContent = roundedRate > 8 ? dict.slopeRise : (roundedRate < -8 ? dict.slopeFall : dict.slopePeak);
+      document.getElementById("mClear").textContent = clearH !== null ? fmtClock(clearH) : dict.alreadyBelow;
+      const diff50 = Math.round(mg - 50);
+      document.getElementById("mMargin").textContent = diff50 >= 0 ? dict.above50(diff50) : dict.below50(Math.abs(diff50));
+
+      const W = 880, H = 300, pL = 46, pR = 24, pT = 24, pB = 34;
+      const plotW = W - pL - pR, plotH = H - pT - pB;
+      const maxY = Math.max(200, Math.ceil((peakMg * 1.15) / 50) * 50);
+      const xFor = (h) => pL + ((h - minH) / (maxH - minH)) * plotW;
+      const yFor = (v) => pT + (1 - Math.min(Math.max(v / maxY, 0), 1)) * plotH;
+
+      const pts = [];
+      for (let i = 0; i <= 144; i++) {
+        const h = minH + ((maxH - minH) * i) / 144;
+        pts.push([xFor(h), yFor(plasmaAt(h))]);
+      }
+      const lineD = pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+      const areaD = `${lineD} L${xFor(maxH).toFixed(1)},${(pT + plotH).toFixed(1)} L${xFor(minH).toFixed(1)},${(pT + plotH).toFixed(1)} Z`;
+
+      const yGrid = [0, 50, 100, 150, 200, 250, 300, 350, 400].filter((v) => v <= maxY);
+      const gridSvg = yGrid.map((v) => {
+        const y = yFor(v).toFixed(1);
+        const isSleep = v === 50;
+        return `<line x1="${pL}" y1="${y}" x2="${W - pR}" y2="${y}" stroke="${isSleep ? "#38bdf8" : "#222230"}" stroke-opacity="${isSleep ? 0.55 : 1}" stroke-dasharray="${isSleep ? "4 4" : (v === 0 ? "" : "2 5")}"/>
+        <text x="${pL - 8}" y="${Number(y) + 4}" text-anchor="end" fill="${isSleep ? "#7dd3fc" : "#64748b"}" font-size="10.5" font-family="ui-monospace,Menlo,monospace">${v}</text>`;
+      }).join("");
+
+      const xTicks = [6, 9, 12, 15, 18, 21, 24, 27, 30].map((h) => {
+        const x = xFor(h).toFixed(1);
+        const label = `${String(h % 24).padStart(2, "0")}:00`;
+        return `<text x="${x}" y="${H - 12}" text-anchor="middle" fill="#64748b" font-size="10.5" font-family="ui-monospace,Menlo,monospace">${label}</text>`;
+      }).join("");
+
+      const cupPins = cups.map((c) => {
+        const x = xFor(c.hour).toFixed(1);
+        const y = yFor(plasmaAt(c.hour)).toFixed(1);
+        return `<circle cx="${x}" cy="${y}" r="4.5" fill="#fbbf24" stroke="#0d0d13" stroke-width="1.5"/>`;
+      }).join("");
+
+      const clearDot = clearH && clearH <= maxH
+        ? `<circle cx="${xFor(clearH).toFixed(1)}" cy="${yFor(50).toFixed(1)}" r="5" fill="#0d0d13" stroke="#7dd3fc" stroke-width="2.2"/>`
+        : "";
+
+      const cx = xFor(cursorHour).toFixed(1), cy = yFor(mg).toFixed(1);
+      document.getElementById("curveSvg").innerHTML = `
+        <defs>
+          <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.34"/>
+            <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.01"/>
+          </linearGradient>
+        </defs>
+        ${gridSvg}
+        ${xTicks}
+        <text x="${W - pR - 4}" y="${(yFor(50) - 6).toFixed(1)}" text-anchor="end" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="ui-monospace,Menlo,monospace">50 mg · Sleep</text>
+        <path d="${areaD}" fill="url(#cg)"/>
+        <path d="${lineD}" fill="none" stroke="#f59e0b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        ${cupPins}
+        ${clearDot}
+        <line x1="${cx}" y1="${pT}" x2="${cx}" y2="${pT + plotH}" stroke="#f8fafc" stroke-opacity="0.35" stroke-dasharray="3 3"/>
+        <circle cx="${cx}" cy="${cy}" r="10" fill="#f59e0b" fill-opacity="0.22"/>
+        <circle cx="${cx}" cy="${cy}" r="4.8" fill="#f59e0b" stroke="#ffffff" stroke-width="2"/>
+      `;
+    }
+
+    function applyLang() {
+      const dict = I18N[lang];
+      document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+      document.getElementById("langToggle").textContent = lang === "zh" ? "EN" : "中文";
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      renderAll();
+    }
+
+    function renderAll() {
+      renderCups();
+      renderCurveAndMetrics();
+    }
+
+    // Interactions
+    document.getElementById("langToggle").addEventListener("click", () => {
+      lang = lang === "en" ? "zh" : "en";
+      applyLang();
+    });
+
+    document.getElementById("presetGroup").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-preset]");
+      if (!btn) return;
+      document.querySelectorAll("#presetGroup .pill-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const p = PRESETS[btn.dataset.preset];
+      cups = p.cups.map((c) => ({ id: nextId++, ...c }));
+      cursorHour = p.cursor;
+      document.getElementById("timeSlider").value = String(cursorHour);
+      renderAll();
+    });
+
+    document.getElementById("hlGroup").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-hl]");
+      if (!btn) return;
+      document.querySelectorAll("#hlGroup .pill-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      halfLife = Number(btn.dataset.hl);
+      renderCurveAndMetrics();
+    });
+
+    const slider = document.getElementById("timeSlider");
+    slider.addEventListener("input", () => {
+      cursorHour = Number(slider.value);
+      renderCurveAndMetrics();
+    });
+
+    const svg = document.getElementById("curveSvg");
+    let dragging = false;
+    function scrubFromClientX(clientX) {
+      const rect = svg.getBoundingClientRect();
+      const frac = Math.min(1, Math.max(0, (clientX - rect.left - (46 / 880) * rect.width) / (((880 - 46 - 24) / 880) * rect.width)));
+      cursorHour = 6 + frac * 24;
+      slider.value = String(cursorHour.toFixed(2));
+      renderCurveAndMetrics();
+    }
+    svg.addEventListener("pointerdown", (e) => { dragging = true; svg.setPointerCapture(e.pointerId); scrubFromClientX(e.clientX); });
+    svg.addEventListener("pointermove", (e) => { if (dragging) scrubFromClientX(e.clientX); });
+    svg.addEventListener("pointerup", () => { dragging = false; });
+
+    document.querySelectorAll("[data-copy]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const text = document.getElementById(btn.dataset.copy).textContent;
+        try { await navigator.clipboard.writeText(text); } catch {}
+        btn.textContent = I18N[lang]["btn.copied"];
+        setTimeout(() => { btn.textContent = I18N[lang]["btn.copy"]; }, 1400);
+      });
+    });
+
+    // Update Cadence chart from ./changelog-activity.json
+    fetch("./changelog-activity.json").then((r) => r.ok ? r.json() : null).then((data) => {
+      const el = document.getElementById("cadenceSvg");
+      if (!data || !data.days) return;
+      const W = 840, H = 190, pL = 40, pR = 20, pT = 26, pB = 30;
+      const pW = W - pL - pR, pH = H - pT - pB;
+      const maxBar = Math.max(1, ...data.days.map((d) => d.commits));
+      const step = pW / data.days.length;
+      const bw = Math.max(8, Math.min(26, step * 0.55));
+      const bars = data.days.map((d, i) => {
+        const cx = pL + step * (i + 0.5);
+        const h = d.commits > 0 ? Math.max(8, (d.commits / maxBar) * pH) : 2;
+        const y = pT + pH - h;
+        const lbl = (i === 0 || i === data.days.length - 1 || d.commits > 0)
+          ? `<text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="ui-monospace,Menlo,monospace">${d.date.slice(5)}</text>` : "";
+        return `<rect x="${(cx - bw / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="${d.commits > 0 ? "#f59e0b" : "#1e1e2c"}"/>${lbl}`;
+      }).join("");
+      el.innerHTML = `
+        <text x="${pL}" y="16" fill="#cbd5e1" font-size="11.5" font-family="ui-monospace,Menlo,monospace">${data.totalCommits} commits · ${data.activeDays} active days · ${data.startDate} → ${data.latestDate}</text>
+        <line x1="${pL}" y1="${pT + pH}" x2="${W - pR}" y2="${pT + pH}" stroke="#272736"/>
+        ${bars}
+      `;
+    }).catch(() => {});
+
+    applyLang();
+  </script>
+</body>
+</html>
