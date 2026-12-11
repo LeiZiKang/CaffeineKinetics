@@ -1,6 +1,6 @@
 # CaffeineKinetics
 
-[English](./README.md) | 简体中文 · [交互式曲线实验室](https://leizikang.github.io/CaffeineKinetics/) · [更新日志](./CHANGELOG.md)
+[English](./README.md) | 简体中文 · [交互式曲线实验室](https://leizikang.github.io/CaffeineKinetics/) · [科学文献与标准来源](#科学文献与标准来源) · [更新日志](./CHANGELOG.md)
 
 **零依赖 Swift 6.2 咖啡因药代动力学计算库：基于单室口服 Bateman 方程，透明计算吸收达峰、多杯叠加与半衰期衰减。**
 
@@ -79,16 +79,16 @@ print("3 小时后: ~\(inThreeHours.plasmaRoundedMg) mg，高于 50 mg: \(inThre
 
 ### 默认参数（`CaffeineParameters.standard`）
 
-| 参数 | 默认值 | 说明 |
+| 参数 | 默认值 | 依据与来源 |
 |---|---|---|
-| `absorptionRatePerHour`（`k_a`） | `4.6 h⁻¹` | 单杯口服约 47 分钟达峰 |
-| `halfLife`（`t½`） | `5.0 h` | 健康不吸烟成人 CYP1A2 平均半衰期（个体约 3–7 h） |
+| `absorptionRatePerHour`（`k_a`） | `4.6 h⁻¹` | 单杯口服约 47 分钟达峰（[Blanchard & Sawers, 1983](https://doi.org/10.1007/BF00613933)） |
+| `halfLife`（`t½`） | `5.0 h` | 健康不吸烟成人 CYP1A2 平均半衰期，个体约 3–7 h（[Nehlig, 2018](https://doi.org/10.1124/pr.117.014407)） |
 | `lookbackWindow` | `30.0 h` | 6 个半衰期（剩余 < 2%） |
-| `caffeinePerGramArabica` | `8.0 mg/g` | 烘焙阿拉比卡豆约 12 mg/g，萃取率 ~67–80%（18 g 约 144 mg） |
+| `caffeinePerGramArabica` | `8.0 mg/g` | 烘焙阿拉比卡豆萃取率 ~67–80%，18 g 约 144 mg（[Olechno et al., 2021](https://doi.org/10.3390/foods10061208)） |
 | `minimumActiveMg` | `15 mg` | 清零底噪线（约半杯低因咖啡） |
-| `sleepFriendlyMg` | `50 mg` | 睡眠友好线，用于计算 `clearBy` |
-| `notableActiveMg` | `80 mg` | 交感神经/HRV 明显受影响阈值 |
-| `highActiveMg` | `220 mg` | 高负荷叠加阈值 |
+| `sleepFriendlyMg` | `50 mg` | 睡眠友好线，用于计算 `clearBy`（[Gardiner et al., 2023](https://doi.org/10.1016/j.smrv.2023.101764)；[Drake et al., 2013](https://doi.org/10.5664/jcsm.3170)） |
+| `notableActiveMg` | `80 mg` | 交感神经/HRV 明显受影响阈值（[Koenig et al., 2013](https://doi.org/10.1089/jcr.2013.0009)） |
+| `highActiveMg` | `220 mg` | 高负荷叠加阈值；健康成人日参考上限 `400 mg/天`（[U.S. FDA 官方指南](https://www.fda.gov/consumers/consumer-updates/spilling-beans-how-much-caffeine-too-much)；[EFSA, 2015](https://doi.org/10.2903/j.efsa.2015.4102)） |
 
 ### 已知边界
 
@@ -107,7 +107,7 @@ print("3 小时后: ~\(inThreeHours.plasmaRoundedMg) mg，高于 50 mg: \(inThre
 | 口服吸收达峰与生物利用度（`k_a = 4.6 h⁻¹`，约 47 min 达峰） | Blanchard & Sawers (1983). *The absolute bioavailability of caffeine in man*. Eur. J. Clin. Pharmacol., 24(1), 93–98. [doi:10.1007/BF00613933](https://doi.org/10.1007/BF00613933) |
 | CYP1A2 半衰期（`t½ ≈ 5 h`，健康成人 3–7 h 个体范围） | Nehlig (2018). *Interindividual Differences in Caffeine Metabolism and Factors Driving Caffeine Consumption*. Pharmacological Reviews, 70(2), 384–411. [doi:10.1124/pr.117.014407](https://doi.org/10.1124/pr.117.014407) |
 | 阿拉比卡豆咖啡因含量与冲煮萃取率（~8 mg/g） | Olechno et al. (2021). *Influence of Various Factors on Caffeine Content in Coffee Brews*. Foods, 10(6), 1208. [doi:10.3390/foods10061208](https://doi.org/10.3390/foods10061208) |
-| 健康成人每日参考上限（`400 mg/天`） | EFSA NDA Panel (2015). *Scientific Opinion on the safety of caffeine*. EFSA Journal, 13(5), 4102. [doi:10.2903/j.efsa.2015.4102](https://doi.org/10.2903/j.efsa.2015.4102) |
+| 健康成人每日参考上限（`400 mg/天`） | U.S. FDA. [*Spilling the Beans: How Much Caffeine is Too Much?*](https://www.fda.gov/consumers/consumer-updates/spilling-beans-how-much-caffeine-too-much)；EFSA NDA Panel (2015). *Scientific Opinion on the safety of caffeine*. EFSA Journal, 13(5), 4102. [doi:10.2903/j.efsa.2015.4102](https://doi.org/10.2903/j.efsa.2015.4102) |
 | 睡前代谢与 `50 mg` 睡眠安全线（`clearBy`） | Drake et al. (2013). *Caffeine Effects on Sleep Taken 0, 3, or 6 Hours before Going to Bed*. J. Clin. Sleep Med., 9(11), 1195–1200. [doi:10.5664/jcsm.3170](https://doi.org/10.5664/jcsm.3170)；Gardiner et al. (2023). *The effect of caffeine on subsequent sleep: A systematic review and meta-analysis*. Sleep Medicine Reviews, 69, 101764. [doi:10.1016/j.smrv.2023.101764](https://doi.org/10.1016/j.smrv.2023.101764) |
 | 自主神经与 HRV 影响（`≥ 80 mg` 明显区间） | Koenig et al. (2013). *Impact of Caffeine on Heart Rate Variability: A Systematic Review*. J. Caffeine Research, 3(1), 22–37. [doi:10.1089/jcr.2013.0009](https://doi.org/10.1089/jcr.2013.0009) |
 

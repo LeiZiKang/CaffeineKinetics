@@ -1,6 +1,6 @@
 # CaffeineKinetics
 
-English | [简体中文](./README.zh-CN.md) · [Interactive Playground](https://leizikang.github.io/CaffeineKinetics/) · [Changelog](./CHANGELOG.md)
+English | [简体中文](./README.zh-CN.md) · [Interactive Playground](https://leizikang.github.io/CaffeineKinetics/) · [Scientific References](#scientific-references) · [Changelog](./CHANGELOG.md)
 
 **A zero-dependency Swift 6.2 library for modeling caffeine absorption, multi-dose superposition, and half-life elimination with the one-compartment Bateman equation.**
 
@@ -79,16 +79,16 @@ print("In 3h: ~\(inThreeHours.plasmaRoundedMg) mg, above 50 mg: \(inThreeHours.i
 
 ### Default Parameters (`CaffeineParameters.standard`)
 
-| Parameter | Default | Basis |
+| Parameter | Default | Basis & Source |
 |---|---|---|
-| `absorptionRatePerHour` (`k_a`) | `4.6 h⁻¹` | Oral caffeine peak at ~47 min for a single cup |
-| `halfLife` (`t½`) | `5.0 h` | Healthy non-smoking adult CYP1A2 mean (range ~3–7 h) |
+| `absorptionRatePerHour` (`k_a`) | `4.6 h⁻¹` | Oral caffeine peak at ~47 min for a single cup ([Blanchard & Sawers, 1983](https://doi.org/10.1007/BF00613933)) |
+| `halfLife` (`t½`) | `5.0 h` | Healthy non-smoking adult CYP1A2 mean, range ~3–7 h ([Nehlig, 2018](https://doi.org/10.1124/pr.117.014407)) |
 | `lookbackWindow` | `30.0 h` | Six half-lives (< 2% remaining) |
-| `caffeinePerGramArabica` | `8.0 mg/g` | ~67–80% extraction from ~12 mg/g roasted Arabica (~144 mg / 18 g) |
+| `caffeinePerGramArabica` | `8.0 mg/g` | ~67–80% extraction from ~12 mg/g roasted Arabica, ~144 mg / 18 g ([Olechno et al., 2021](https://doi.org/10.3390/foods10061208)) |
 | `minimumActiveMg` | `15 mg` | Cleared floor (~half a cup of decaf) |
-| `sleepFriendlyMg` | `50 mg` | Sleep-friendly cutoff driving `clearBy` |
-| `notableActiveMg` | `80 mg` | Notable autonomic / sympathetic load |
-| `highActiveMg` | `220 mg` | Heavy stacked stimulant load |
+| `sleepFriendlyMg` | `50 mg` | Sleep-friendly cutoff driving `clearBy` ([Gardiner et al., 2023](https://doi.org/10.1016/j.smrv.2023.101764); [Drake et al., 2013](https://doi.org/10.5664/jcsm.3170)) |
+| `notableActiveMg` | `80 mg` | Notable autonomic / sympathetic load ([Koenig et al., 2013](https://doi.org/10.1089/jcr.2013.0009)) |
+| `highActiveMg` | `220 mg` | Heavy stacked stimulant load; daily adult reference `400 mg/day` ([U.S. FDA](https://www.fda.gov/consumers/consumer-updates/spilling-beans-how-much-caffeine-too-much); [EFSA, 2015](https://doi.org/10.2903/j.efsa.2015.4102)) |
 
 ### Known Limits
 
@@ -107,7 +107,7 @@ Every model constant and physiological threshold in `CaffeineKinetics` is ground
 | Oral absorption & bioavailability (`k_a = 4.6 h⁻¹`, ~47 min peak) | Blanchard, J., & Sawers, S. J. A. (1983). *The absolute bioavailability of caffeine in man*. European Journal of Clinical Pharmacology, 24(1), 93–98. [doi:10.1007/BF00613933](https://doi.org/10.1007/BF00613933) |
 | CYP1A2 half-life (`t½ ≈ 5 h`, adult range 3–7 h) | Nehlig, A. (2018). *Interindividual Differences in Caffeine Metabolism and Factors Driving Caffeine Consumption*. Pharmacological Reviews, 70(2), 384–411. [doi:10.1124/pr.117.014407](https://doi.org/10.1124/pr.117.014407) |
 | Arabica bean caffeine content & brew extraction (~8 mg/g) | Olechno, E., Puścion-Jakubik, A., Zujko, M. E., & Socha, K. (2021). *Influence of Various Factors on Caffeine Content in Coffee Brews*. Foods, 10(6), 1208. [doi:10.3390/foods10061208](https://doi.org/10.3390/foods10061208) |
-| Healthy adult daily ceiling (`400 mg/day`) | EFSA NDA Panel (2015). *Scientific Opinion on the safety of caffeine*. EFSA Journal, 13(5), 4102. [doi:10.2903/j.efsa.2015.4102](https://doi.org/10.2903/j.efsa.2015.4102) |
+| Healthy adult daily ceiling (`400 mg/day`) | U.S. FDA. [*Spilling the Beans: How Much Caffeine is Too Much?*](https://www.fda.gov/consumers/consumer-updates/spilling-beans-how-much-caffeine-too-much); EFSA NDA Panel (2015). *Scientific Opinion on the safety of caffeine*. EFSA Journal, 13(5), 4102. [doi:10.2903/j.efsa.2015.4102](https://doi.org/10.2903/j.efsa.2015.4102) |
 | Sleep latency & deep-sleep cutoff (`50 mg` `clearBy`) | Drake, C., Roehrs, T., Shambroom, J., & Roth, T. (2013). *Caffeine Effects on Sleep Taken 0, 3, or 6 Hours before Going to Bed*. J. Clin. Sleep Med., 9(11), 1195–1200. [doi:10.5664/jcsm.3170](https://doi.org/10.5664/jcsm.3170); Gardiner, C., et al. (2023). *The effect of caffeine on subsequent sleep: A systematic review and meta-analysis*. Sleep Medicine Reviews, 69, 101764. [doi:10.1016/j.smrv.2023.101764](https://doi.org/10.1016/j.smrv.2023.101764) |
 | Autonomic / HRV modulation (`≥ 80 mg` notable window) | Koenig, J., Jarczok, M. N., Kuhn, W., et al. (2013). *Impact of Caffeine on Heart Rate Variability: A Systematic Review*. Journal of Caffeine Research, 3(1), 22–37. [doi:10.1089/jcr.2013.0009](https://doi.org/10.1089/jcr.2013.0009) |
 
