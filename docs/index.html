@@ -106,6 +106,7 @@
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 20px;
+      min-width: 0;
     }
 
     /* Lab Controls */
@@ -169,7 +170,9 @@
     pre {
       margin: 0; padding: 14px; border-radius: 12px;
       background: #0d0d13; border: 1px solid var(--border);
-      font-family: var(--mono); font-size: 12.5px; overflow-x: auto; color: #e2e8f0;
+      font-family: var(--mono); font-size: 12.5px;
+      max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      color: #e2e8f0;
     }
     .code-head {
       display: flex; align-items: center; justify-content: space-between;
@@ -256,7 +259,8 @@
       .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
       .metric { padding: 10px 12px; }
       .metric-val { font-size: 19px; }
-      .two-col { grid-template-columns: 1fr; }
+      .two-col { grid-template-columns: minmax(0, 1fr); }
+      pre { font-size: 11.5px; padding: 12px; }
       .thresh-body, .ref-meta { min-width: 0; }
       .scrub-bar { flex-wrap: wrap; gap: 6px; }
       footer { padding: 22px 0 calc(64px + env(safe-area-inset-bottom)); }
