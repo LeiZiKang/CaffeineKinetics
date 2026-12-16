@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-12-17
+
+### Added
+- `predictSleepImpact` compares baseline and projected active caffeine. The verdict and portion estimate use the maximum from bedtime onward, including absorption after bedtime and scheduled doses.
+
+### Changed
+- All three presets now use a 48-hour lookback at each sample. Explicit custom windows still apply.
+- Report peaks follow the latest intake. Onset requires at least 15 mg in the recent dose cluster.
+
+### Fixed
+- Preserve chart history at the left edge and include scheduled cups only as they occur.
+- Solve the final downward threshold crossing by bisection after checking each absorption crest. Remove five-minute rounding and the 24-hour cap.
+
 ## [1.0.0] — 2026-12-12
 
 ### Added

@@ -7,7 +7,7 @@ public struct CaffeineParameters: Codable, Hashable, Sendable {
     public var absorptionRatePerHour: Double
     /// Plasma elimination half-life in seconds. Default is 5 hours (CYP1A2 healthy adult mean).
     public var halfLife: TimeInterval
-    /// Lookback horizon beyond which prior doses contribute < 2% (default 30 hours = 6 half-lives).
+    /// Maximum dose age at each sample (default 48 hours).
     public var lookbackWindow: TimeInterval
     /// Extracted caffeine per gram of roasted Arabica beans (default 8 mg/g -> 144 mg per 18 g).
     public var caffeinePerGramArabica: Double
@@ -25,7 +25,7 @@ public struct CaffeineParameters: Codable, Hashable, Sendable {
     public init(
         absorptionRatePerHour: Double = 4.6,
         halfLife: TimeInterval = 5 * 3600,
-        lookbackWindow: TimeInterval = 30 * 3600,
+        lookbackWindow: TimeInterval = 48 * 3600,
         caffeinePerGramArabica: Double = 8.0,
         minimumActiveMg: Double = 15.0,
         sleepFriendlyMg: Double = 50.0,
@@ -48,10 +48,10 @@ public struct CaffeineParameters: Codable, Hashable, Sendable {
     public static let standard = CaffeineParameters()
 
     /// Faster CYP1A2 metabolism preset (3.5-hour half-life).
-    public static let fastMetabolizer = CaffeineParameters(halfLife: 3.5 * 3600, lookbackWindow: 24 * 3600)
+    public static let fastMetabolizer = CaffeineParameters(halfLife: 3.5 * 3600)
 
     /// Slower CYP1A2 metabolism preset (7-hour half-life).
-    public static let slowMetabolizer = CaffeineParameters(halfLife: 7.0 * 3600, lookbackWindow: 42 * 3600)
+    public static let slowMetabolizer = CaffeineParameters(halfLife: 7.0 * 3600)
 
     /// First-order elimination rate constant `k_e = ln(2) / t_half` (h^-1).
     public var eliminationRatePerHour: Double {

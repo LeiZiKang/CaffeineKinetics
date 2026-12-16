@@ -50,88 +50,52 @@ public enum CaffeineKinetics: Sendable {
         at date: Date,
         parameters: CaffeineParameters = .standard
     ) -> CaffeineSnapshot {
-        let relevant = relevantDoses(doses, at: date, parameters: parameters)
-        let plasma = plasmaConcentration(doses: relevant, at: date, parameters: parameters)
-        let rate = plasmaRatePerHour(doses: relevant, at: date, parameters: parameters)
-        let (peakMg, peakAt) = findPeak(doses: relevant, around: date, parameters: parameters)
-        let phase = classifyPhase(
-            plasmaMg: plasma,
-            ratePerHour: rate,
-            peakMg: peakMg,
-            peakAt: peakAt,
-            latestDose: relevant.last?.date,
-            at: date,
-            parameters: parameters
-        )
+        let state = currentState(doses, at: date, parameters: parameters)
         return CaffeineSnapshot(
             date: date,
-            plasmaMg: plasma,
-            rateMgPerHour: rate,
-            phase: phase,
+            plasmaMg: state.mg,
+            rateMgPerHour: state.rate,
+            phase: state.phase,
             sleepFriendlyMg: parameters.sleepFriendlyMg
         )
     }
 
-    /// Evaluates the complete pharmacokinetic report at `date`, including peak, `< 50 mg` clearance, and sampled curve.
+    /// Reports the latest intake crest, final clearance and sampled curve at `date`.
     public static func evaluate(
         doses: [CaffeineDose],
         at date: Date = Date(),
         parameters: CaffeineParameters = .standard
     ) -> CaffeineReport {
-        let relevant = relevantDoses(doses, at: date, parameters: parameters)
-        let latestDose = relevant.last?.date
-        let plasmaNow = plasmaConcentration(doses: relevant, at: date, parameters: parameters)
-        let rateNow = plasmaRatePerHour(doses: relevant, at: date, parameters: parameters)
-        let (peakMg, peakAt) = findPeak(doses: relevant, around: date, parameters: parameters)
-        let clearBy = findClearBy(doses: relevant, from: date, peakAt: peakAt, parameters: parameters)
-        let phase = classifyPhase(
-            plasmaMg: plasmaNow,
-            ratePerHour: rateNow,
-            peakMg: peakMg,
-            peakAt: peakAt,
-            latestDose: latestDose,
-            at: date,
-            parameters: parameters
-        )
-        let curve = buildCurve(doses: relevant, around: date, clearBy: clearBy, parameters: parameters)
+        let state = currentState(doses, at: date, parameters: parameters)
+        let clearBy = findClearBy(doses: doses, from: date, peakAt: state.peak?.time, parameters: parameters)
+        let curve = buildCurve(doses: doses, around: date, clearBy: clearBy, parameters: parameters)
 
         return CaffeineReport(
             evaluatedAt: date,
             parameters: parameters,
-            phase: phase,
-            plasmaMg: plasmaNow,
-            rateMgPerHour: rateNow,
-            peakMg: peakMg,
-            peakAt: peakAt,
+            phase: state.phase,
+            plasmaMg: state.mg,
+            rateMgPerHour: state.rate,
+            peakMg: state.peak?.mg ?? 0,
+            peakAt: state.peak?.time,
             clearBy: clearBy,
-            latestDoseDate: latestDose,
+            latestDoseDate: state.latest,
             curve: curve
         )
     }
 
-    /// Finds the first timestamp at or after `max(from, peakAt)` where plasma caffeine drops to `sleepFriendlyMg`.
+    /// Last downward crossing after all scheduled doses. Returns nil if the
+    /// level never exceeds the threshold. A historical peak cannot bound this search.
     public static func findClearBy(
         doses: [CaffeineDose],
         from date: Date,
-        peakAt: Date?,
+        peakAt _: Date?,
         parameters: CaffeineParameters = .standard
     ) -> Date? {
-        guard !doses.isEmpty else { return nil }
-        let start = max(date, peakAt ?? date)
-        let startingLevel = plasmaConcentration(doses: doses, at: start, parameters: parameters)
-        guard startingLevel > parameters.sleepFriendlyMg else { return nil }
-        var cursor = start
-        let limit = start.addingTimeInterval(24 * 3600)
-        while cursor <= limit {
-            if plasmaConcentration(doses: doses, at: cursor, parameters: parameters) <= parameters.sleepFriendlyMg {
-                return cursor
-            }
-            cursor = cursor.addingTimeInterval(5 * 60)
-        }
-        return limit
+        milestones(doses, from: date, parameters: parameters).clear
     }
 
-    /// Samples a smooth curve spanning recent history through projected sleep-friendly clearance.
+    /// Samples up to 12 hours of history and 14 hours of projected exposure.
     public static func buildCurve(
         doses: [CaffeineDose],
         around date: Date,
@@ -139,15 +103,20 @@ public enum CaffeineKinetics: Sendable {
         parameters: CaffeineParameters = .standard,
         stepCount: Int = 72
     ) -> [CaffeineCurvePoint] {
-        guard !doses.isEmpty else { return [] }
-        let sorted = doses.sorted { $0.date < $1.date }
+        let sorted = doses.filter {
+            let age = date.timeIntervalSince($0.date)
+            return age >= -14 * 3600 && age <= parameters.lookbackWindow + 12 * 3600
+        }.sorted { $0.date < $1.date }
+        guard !sorted.isEmpty else { return [] }
         let earliest = sorted.first?.date ?? date
         let start = max(
             date.addingTimeInterval(-12 * 3600),
             min(date.addingTimeInterval(-6 * 3600), earliest.addingTimeInterval(-15 * 60))
         )
         let projectedEnd = (clearBy ?? date).addingTimeInterval(60 * 60)
-        let end = min(date.addingTimeInterval(14 * 3600), max(date.addingTimeInterval(10 * 3600), projectedEnd))
+        let lastCrest = (sorted.last?.date ?? date).addingTimeInterval(parameters.singleDosePeakSeconds)
+        let end = min(date.addingTimeInterval(14 * 3600),
+                      max(date.addingTimeInterval(10 * 3600), projectedEnd, lastCrest))
         let count = max(stepCount, 8)
         let step = end.timeIntervalSince(start) / Double(count)
 
@@ -159,17 +128,8 @@ public enum CaffeineKinetics: Sendable {
                 rawDates.append(landmark)
             }
         }
-        rawDates.sort()
-
-        var sampleDates: [Date] = []
-        sampleDates.reserveCapacity(rawDates.count)
-        for sample in rawDates {
-            if let last = sampleDates.last, sample.timeIntervalSince(last) < 60 {
-                continue
-            }
-            sampleDates.append(sample)
-        }
-
+        // Preserve exact dose, cursor and peak timestamps even near a grid point.
+        let sampleDates = Set(rawDates).sorted()
         return sampleDates.map { sample in
             let mg = plasmaConcentration(doses: sorted, at: sample, parameters: parameters)
             let rate = plasmaRatePerHour(doses: sorted, at: sample, parameters: parameters)
@@ -189,78 +149,67 @@ public enum CaffeineKinetics: Sendable {
     ) -> CaffeinePhase {
         guard let latestDose else { return .clear }
         let sinceLatest = date.timeIntervalSince(latestDose)
-        if sinceLatest >= 0 && sinceLatest <= 15 * 60 && peakMg >= 30 {
+        guard sinceLatest >= 0 else { return .clear }
+
+        // A′ + ke·A = ka·Σ Di·exp(-ka·age). Rewind this absorption
+        // component to the latest intake to separate it from old carryover.
+        let ka = parameters.effectiveAbsorptionRatePerHour
+        let absorbingMg = (ratePerHour + parameters.eliminationRatePerHour * plasmaMg) / ka
+        let recentMg = sinceLatest <= parameters.singleDosePeakSeconds + 22 * 60
+            ? absorbingMg * exp(ka * (sinceLatest / 3600)) : 0
+        // Older callers may supply a chart maximum preceding the latest cup.
+        // Recover the current interval's crest from the same two coefficients.
+        var crest = peakAt
+        if let peakAt, peakAt < latestDose, absorbingMg > 0 {
+            let ke = parameters.eliminationRatePerHour
+            let eliminatingMg = plasmaMg / parameters.batemanScale + absorbingMg
+            let offset = log((ka * absorbingMg) / (ke * eliminatingMg)) / (ka - ke)
+            crest = date.addingTimeInterval(offset * 3600)
+        }
+        return classifyPhase(
+            plasmaMg: plasmaMg, ratePerHour: ratePerHour, peakMg: peakMg, peakAt: crest,
+            at: date, sinceLatest: sinceLatest, recentMg: recentMg, parameters: parameters
+        )
+    }
+
+    private static func classifyPhase(
+        plasmaMg: Double, ratePerHour: Double, peakMg: Double, peakAt: Date?,
+        at date: Date, sinceLatest: TimeInterval, recentMg: Double, parameters: CaffeineParameters
+    ) -> CaffeinePhase {
+        let significant = recentMg >= 15 - 1e-9
+        if significant && sinceLatest <= 15 * 60 && peakMg >= 30 {
             return .onset
         }
-        if plasmaMg < parameters.minimumActiveMg && ratePerHour <= 0 {
-            return .clear
-        }
-        if ratePerHour > 25 {
-            return .onset
-        }
-        if let peakAt, abs(date.timeIntervalSince(peakAt)) <= 22 * 60, plasmaMg >= 40 {
+        if significant, let peakAt, abs(date.timeIntervalSince(peakAt)) <= 22 * 60, plasmaMg >= 40 {
             return .peak
         }
-        if ratePerHour > 0 && plasmaMg >= parameters.minimumActiveMg {
+        if significant && ratePerHour > 0 {
             return .onset
         }
-        if plasmaMg >= parameters.sleepFriendlyMg {
-            return .decay
-        }
-        return .tail
+        if plasmaMg < parameters.minimumActiveMg { return .clear }
+        return plasmaMg >= parameters.sleepFriendlyMg ? .decay : .tail
     }
 
-    // MARK: - Helpers
-
-    private static func relevantDoses(
-        _ doses: [CaffeineDose],
-        at date: Date,
-        parameters: CaffeineParameters
-    ) -> [CaffeineDose] {
-        doses
-            .filter {
-                let elapsed = date.timeIntervalSince($0.date)
-                return elapsed >= 0 && elapsed <= parameters.lookbackWindow
-            }
-            .sorted { $0.date < $1.date }
-    }
-
-    private static func findPeak(
-        doses: [CaffeineDose],
-        around date: Date,
-        parameters: CaffeineParameters
-    ) -> (mg: Double, at: Date?) {
-        let plasmaAtDate = plasmaConcentration(doses: doses, at: date, parameters: parameters)
-        guard let first = doses.first?.date, let latest = doses.last?.date else {
-            return (plasmaAtDate, nil)
+    private static func currentState(
+        _ doses: [CaffeineDose], at date: Date, parameters p: CaffeineParameters
+    ) -> (mg: Double, rate: Double, latest: Date?, peak: Crest?, phase: CaffeinePhase) {
+        let active = doses.filter {
+            let age = date.timeIntervalSince($0.date)
+            return $0.caffeineMg > 0 && age >= 0 && age <= p.lookbackWindow
         }
-
-        var peakMg = plasmaAtDate
-        var peakAt: Date? = date
-        let scanStart = max(first, date.addingTimeInterval(-12 * 3600))
-        let scanEnd = max(date.addingTimeInterval(4 * 3600), latest.addingTimeInterval(2 * 3600))
-
-        var probeDates: [Date] = [date]
-        var cursor = scanStart
-        while cursor <= scanEnd {
-            probeDates.append(cursor)
-            cursor = cursor.addingTimeInterval(5 * 60)
+        guard let latest = active.map(\.date).max() else { return (0, 0, nil, nil, .clear) }
+        let mg = plasmaConcentration(doses: active, at: date, parameters: p)
+        let rate = plasmaRatePerHour(doses: active, at: date, parameters: p)
+        // Anchor the crest to the latest intake on both sides of its peak.
+        let history = doses.filter { $0.date <= latest }
+        let peak = milestones(history, from: latest, parameters: p, includeClearance: false).peak
+        let recentMg = active.reduce(0.0) { total, dose in
+            total + (latest.timeIntervalSince(dose.date) <= 15 * 60 ? dose.caffeineMg : 0)
         }
-        let peakOffset = parameters.singleDosePeakSeconds
-        for dose in doses {
-            let exactPeak = dose.date.addingTimeInterval(peakOffset)
-            if exactPeak >= scanStart && exactPeak <= scanEnd {
-                probeDates.append(exactPeak)
-            }
-        }
-
-        for probe in probeDates {
-            let value = plasmaConcentration(doses: doses, at: probe, parameters: parameters)
-            if value > peakMg {
-                peakMg = value
-                peakAt = probe
-            }
-        }
-        return (peakMg, peakAt)
+        let phase = classifyPhase(
+            plasmaMg: mg, ratePerHour: rate, peakMg: peak.mg, peakAt: peak.time,
+            at: date, sinceLatest: date.timeIntervalSince(latest), recentMg: recentMg, parameters: p
+        )
+        return (mg, rate, latest, peak, phase)
     }
 }

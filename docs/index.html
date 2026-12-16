@@ -142,7 +142,7 @@
     }
     .cup-del:hover { color: var(--red); }
 
-    /* Telemetry Readouts */
+    /* Model metrics */
     .metrics-grid {
       display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 10px; margin-bottom: 14px;
@@ -301,7 +301,7 @@
       </div>
       <h1 data-i18n="hero.title">Transparent Bateman caffeine pharmacokinetics in pure Swift.</h1>
       <p class="hero-sub" data-i18n="hero.sub">
-        Model real oral absorption (~47 min peak), multi-cup superposition, CYP1A2 half-life clearance, and &lt; 50 mg sleep cutoffs — built for instant Digital Crown scrubbers and interactive charts.
+        Model real oral absorption (~47 min peak), multi-cup superposition, CYP1A2 half-life clearance, and &lt; 50 mg planning guides — built for instant Digital Crown scrubbers and interactive charts.
       </p>
       <div class="cta-row">
         <a class="btn primary" href="#playground" data-i18n="hero.ctaLab">Try Live Curve Lab</a>
@@ -336,7 +336,7 @@
             <div class="metric-sub" id="mPhase">Peak</div>
           </div>
           <div class="metric">
-            <div class="metric-label" data-i18n="m.plasma">Active Plasma</div>
+            <div class="metric-label" data-i18n="m.plasma">Active Caffeine</div>
             <div class="metric-val" id="mMg" style="color:#fbbf24">~198 mg</div>
             <div class="metric-sub" id="mPeak">Peak ~198 mg</div>
           </div>
@@ -346,7 +346,7 @@
             <div class="metric-sub" id="mSlope">Near peak</div>
           </div>
           <div class="metric">
-            <div class="metric-label" data-i18n="m.sleep">&lt; 50 mg Sleep Line</div>
+            <div class="metric-label" data-i18n="m.sleep">&lt; 50 mg Guide</div>
             <div class="metric-val" id="mClear" style="color:#7dd3fc">22:50</div>
             <div class="metric-sub" id="mMargin">+148 mg above 50</div>
           </div>
@@ -373,7 +373,7 @@
           <pre id="spmCode">dependencies: [
     .package(
         url: "https://github.com/LeiZiKang/CaffeineKinetics.git",
-        from: "1.0.0"
+        from: "1.1.0"
     )
 ]</pre>
           <div class="code-head" style="margin-top:16px;">
@@ -430,7 +430,7 @@ dC/dt = Σ Dᵢ · [kₐ / (kₐ − kₑ)] · (kₐ·e^(−kₐ·tᵢ) − kₑ
             <div class="thresh-item">
               <span class="thresh-val" style="color:var(--sky)">50 mg</span>
               <div class="thresh-body">
-                <span data-i18n="t.50">Sleep-friendly cutoff driving clearBy projection.</span>
+                <span data-i18n="t.50">Planning guide for the final downward crossing.</span>
                 <span class="src-links">
                   <a class="src-pill" href="https://doi.org/10.1016/j.smrv.2023.101764" target="_blank" rel="noopener">Gardiner et al. (2023) ↗</a>
                   <a class="src-pill" href="https://doi.org/10.5664/jcsm.3170" target="_blank" rel="noopener">Drake et al. (2013) ↗</a>
@@ -453,7 +453,7 @@ dC/dt = Σ Dᵢ · [kₐ / (kₐ − kₑ)] · (kₐ·e^(−kₐ·tᵢ) − kₑ
 
     <section id="references">
       <h2 class="section-title" data-i18n="ref.title">Scientific References &amp; Official Guidelines</h2>
-      <p class="section-sub" data-i18n="ref.sub">Every pharmacokinetic constant and physiological threshold links directly to its peer-reviewed medical paper or official food-safety guideline.</p>
+      <p class="section-sub" data-i18n="ref.sub">Research and guidelines behind the model. The 50 mg line is a planning guide.</p>
       <div class="card">
         <div class="thresh-list" style="margin-top:0;">
           <div class="ref-card-item">
@@ -502,10 +502,10 @@ dC/dt = Σ Dᵢ · [kₐ / (kₐ − kₑ)] · (kₐ·e^(−kₐ·tᵢ) − kₑ
           </div>
 
           <div class="ref-card-item">
-            <span class="thresh-val" style="color:var(--sky)">50 mg Sleep</span>
+            <span class="thresh-val" style="color:var(--sky)">50 mg Guide</span>
             <div class="ref-meta">
               <div><strong style="color:var(--text);">Gardiner et al. (2023)</strong>, Sleep Medicine Reviews 69:101764 &amp; <strong style="color:var(--text);">Drake et al. (2013)</strong>, J. Clin. Sleep Med. 9(11):1195–1200</div>
-              <div class="ref-note" data-i18n="ref.sleep">Meta-analysis and clinical trial quantifying how evening residual caffeine delays sleep onset and reduces slow-wave sleep, informing the 50 mg sleep-friendly cutoff.</div>
+              <div class="ref-note" data-i18n="ref.sleep">Meta-analysis and clinical trial quantifying how evening residual caffeine delays sleep onset and reduces slow-wave sleep.</div>
             </div>
             <div class="src-links">
               <a class="src-pill" href="https://doi.org/10.1016/j.smrv.2023.101764" target="_blank" rel="noopener">Gardiner 2023 ↗</a>
@@ -533,6 +533,7 @@ dC/dt = Σ Dᵢ · [kₐ / (kₐ − kₑ)] · (kₐ·e^(−kₐ·tᵢ) − kₑ
       <div class="card">
         <svg id="cadenceSvg" viewBox="0 0 840 190" role="img" aria-label="Update cadence chart"></svg>
         <ul class="changelog-list">
+          <li><strong>v1.1.0 (2026-12-17)</strong> — <span data-i18n="cl.v110">SleepImpact uses the peak from bedtime onward. Curves use 48 hours of history per sample, and clearance includes scheduled cups.</span></li>
           <li><strong>v1.0.0 (2026-12-12)</strong> — <span data-i18n="cl.v100">Initial open-source Swift 6.2 release: Bateman superposition engine, CYP1A2 presets, single-point snapshot scrubber API, Swift Testing suite, and interactive bilingual playground.</span></li>
         </ul>
       </div>
@@ -551,73 +552,75 @@ dC/dt = Σ Dᵢ · [kₐ / (kₐ − kₑ)] · (kₐ·e^(−kₐ·tᵢ) − kₑ
       en: {
         "nav.lab": "Playground", "nav.install": "SwiftPM", "nav.refs": "Sources", "nav.changelog": "Changelog",
         "hero.title": "Transparent Bateman caffeine pharmacokinetics in pure Swift.",
-        "hero.sub": "Model real oral absorption (~47 min peak), multi-cup superposition, CYP1A2 half-life clearance, and < 50 mg sleep cutoffs — built for instant Digital Crown scrubbers and interactive charts.",
+        "hero.sub": "Model real oral absorption (~47 min peak), multi-cup superposition, CYP1A2 half-life clearance, and < 50 mg planning guides — built for instant Digital Crown scrubbers and interactive charts.",
         "hero.ctaLab": "Try Live Curve Lab", "hero.ctaGithub": "View on GitHub →",
         "lab.title": "Interactive Bateman Curve Playground",
         "lab.sub": "Edit cup times or roasted Arabica bean weights (8 mg/g), switch CYP1A2 half-life, and drag across the chart to inspect any minute.",
         "preset.workday": "Workday Double", "preset.morning": "Single Morning", "preset.late": "Late Stacked",
         "hl.fast": "Fast 3.5h", "hl.std": "Standard 5h", "hl.slow": "Slow 7h",
-        "m.time": "Selected Time", "m.plasma": "Active Plasma", "m.rate": "Rate (dC/dt)", "m.sleep": "< 50 mg Sleep Line",
+        "m.time": "Selected Time", "m.plasma": "Active Caffeine", "m.rate": "Rate (dC/dt)", "m.sleep": "< 50 mg Guide",
         "lab.scrub": "Scrub clock", "btn.addCup": "+ Add Cup", "btn.copy": "Copy", "btn.copied": "Copied",
         "code.spmTitle": "Install with SwiftPM", "code.usageTitle": "Evaluate & Scrub in Swift",
         "math.title": "One-Compartment Bateman Equation",
         "math.desc": "Each oral dose absorbs at k_a = 4.6 h⁻¹ (peaking at ~47 min) and clears at k_e = ln(2) / t½. Multiple cups superpose linearly over the lookback window.",
         "t.400": "FDA / EFSA healthy adult daily intake reference.",
         "t.80": "Notable sympathetic tone / temporary HRV dip zone.",
-        "t.50": "Sleep-friendly cutoff driving clearBy projection.",
+        "t.50": "Planning guide for the final downward crossing.",
         "t.15": "Cleared floor (~half a decaf cup) to silence carryover noise.",
         "btn.seeRefs": "All Sources ↓",
         "ref.title": "Scientific References & Official Guidelines",
-        "ref.sub": "Every pharmacokinetic constant and physiological threshold links directly to its peer-reviewed medical paper or official food-safety guideline.",
+        "ref.sub": "Research and guidelines behind the model. The 50 mg line is a planning guide.",
         "ref.blanchard": "Establishes near-complete (~99%) oral bioavailability and rapid plasma absorption peaking around 45–50 minutes.",
         "ref.nehlig": "Comprehensive CYP1A2 review supporting the ~5 h adult mean elimination half-life and the 3.5 h (fast) to 7 h (slow) presets.",
         "ref.olechno": "Documents roasted Arabica caffeine yield (~8 mg/g extracted; 18 g dose ≈ 144 mg caffeine) across common brewing methods.",
         "ref.efsa": "Authoritative daily safety reference of 400 mg/day for most healthy non-pregnant adults.",
-        "ref.sleep": "Meta-analysis and clinical trial quantifying how evening residual caffeine delays sleep onset and reduces slow-wave sleep, informing the 50 mg sleep-friendly cutoff.",
+        "ref.sleep": "Meta-analysis and clinical trial quantifying how evening residual caffeine delays sleep onset and reduces slow-wave sleep.",
         "ref.koenig": "Systematic review linking active caffeine doses to short-term autonomic/sympathetic shifts and transient HRV suppression.",
         "cadence.title": "Changelog & Update Cadence",
         "cadence.sub": "Auto-generated directly from git commit history and CHANGELOG.md.",
+        "cl.v110": "SleepImpact uses the peak from bedtime onward. Curves use 48 hours of history per sample, and clearance includes scheduled cups.",
         "cl.v100": "Initial open-source Swift 6.2 release: Bateman superposition engine, CYP1A2 presets, single-point snapshot scrubber API, Swift Testing suite, and interactive bilingual playground.",
         "footer.note": "Wellness & educational pharmacokinetic model — not a medical device.",
         phase: { clear: "Clear", onset: "Onset · Absorbing", peak: "Peak Window", decay: "Decay · Clearing", tail: "Tail · Below 50 mg" },
         slopeRise: "Absorbing into plasma", slopePeak: "Near peak plateau", slopeFall: "Clearing steadily",
-        above50: (n) => `+${n} mg above 50`, below50: (n) => `${n} mg below 50 (sleep-friendly)`,
+        above50: (n) => `+${n} mg above 50`, below50: (n) => `${n} mg below 50`,
         alreadyBelow: "Below 50 mg", peakFmt: (mg, t) => `Peak ~${mg} mg @ ${t}`, nextDay: " (+1d)"
       },
       zh: {
         "nav.lab": "曲线实验室", "nav.install": "SwiftPM 安装", "nav.refs": "科学依据", "nav.changelog": "更新日志",
         "hero.title": "纯 Swift 6.2 编写的透明 Bateman 咖啡因代谢引擎。",
-        "hero.sub": "真实建模口服吸收爬坡（约 47 分钟达峰）、多杯叠加、CYP1A2 个体半衰期衰减与 50 mg 睡眠安全线——专为手表表冠游标与交互图表打造。",
+        "hero.sub": "真实建模口服吸收爬坡（约 47 分钟达峰）、多杯叠加、CYP1A2 个体半衰期衰减与 50 mg 规划参考线——专为手表表冠游标与交互图表打造。",
         "hero.ctaLab": "试玩交互曲线", "hero.ctaGithub": "前往 GitHub →",
         "lab.title": "交互式 Bateman 咖啡因曲线实验室",
         "lab.sub": "修改饮用时刻或烘焙阿拉比卡豆重（8 mg/g）、切换 CYP1A2 代谢速度，拖动曲线或滑块查看任意分钟的实时读数。",
         "preset.workday": "工作日两杯", "preset.morning": "早间单杯", "preset.late": "下午续杯叠加",
         "hl.fast": "快代谢 3.5h", "hl.std": "标准 5h", "hl.slow": "慢代谢 7h",
-        "m.time": "当前查看时刻", "m.plasma": "活跃血浆咖啡因", "m.rate": "变化速率 (dC/dt)", "m.sleep": "< 50 mg 睡眠安全线",
+        "m.time": "当前查看时刻", "m.plasma": "活性咖啡因量", "m.rate": "变化速率 (dC/dt)", "m.sleep": "< 50 mg 规划参考线",
         "lab.scrub": "拖动时间轴", "btn.addCup": "+ 加一杯", "btn.copy": "复制", "btn.copied": "已复制",
         "code.spmTitle": "通过 SwiftPM 引入", "code.usageTitle": "Swift 调用与单点游标示例",
         "math.title": "单室口服 Bateman 药代动力学方程",
         "math.desc": "每杯按 k_a = 4.6 h⁻¹ 吸收（单杯约 47 分钟达峰），按 k_e = ln(2) / t½ 消除；回溯窗口内多杯线性叠加。",
         "t.400": "FDA / EFSA 健康成人每日参考上限。",
         "t.80": "明显交感神经兴奋 / HRV 暂时回落区间。",
-        "t.50": "睡眠友好阈值，决定 clearBy 预计回落时间。",
+        "t.50": "用于计算最后一次回落时间的参考值。",
         "t.15": "清零底噪线（约半杯低因咖啡），避免隔夜残留噪点。",
         "btn.seeRefs": "全部文献 ↓",
         "ref.title": "科学文献与权威机构来源",
-        "ref.sub": "每一项药代动力学常数与生理阈值均直接链接至对应同行评审医学论文或权威食品安全指南原文。",
+        "ref.sub": "模型背景研究与指南。50 mg 为规划参考值。",
         "ref.blanchard": "证实口服咖啡因生物利用度接近 99%，吸收迅速，单杯约在 45–50 分钟达到血药浓度峰值。",
         "ref.nehlig": "系统综述 CYP1A2 代谢个体差异，确立成人约 5 小时平均半衰期及 3.5 h（快代谢）至 7 h（慢代谢）预设范围。",
         "ref.olechno": "实测不同冲煮方式下烘焙阿拉比卡咖啡豆的咖啡因萃取率（约 8 mg/g，18 g 豆约 144 mg 咖啡因）。",
         "ref.efsa": "美国 FDA 与欧洲食品安全局（EFSA）面向健康非孕成人的每日 400 mg 安全参考上限。",
-        "ref.sleep": "系统综述与临床对照试验量化晚间残留咖啡因对入睡潜伏期与深睡比例的影响，作为 50 mg 睡眠安全线依据。",
+        "ref.sleep": "系统综述与临床对照试验量化晚间残留咖啡因对入睡潜伏期与深睡比例的影响。",
         "ref.koenig": "系统综述梳理咖啡因剂量对自主神经/交感神经兴奋度及短期 HRV 下降幅度的影响。",
         "cadence.title": "更新日志与提交节奏",
         "cadence.sub": "由仓库 git log 与 CHANGELOG.md 自动生成。",
+        "cl.v110": "SleepImpact 按就寝后的峰值评估。每个曲线采样点分别回溯 48 小时，清除时间计入预约饮品。",
         "cl.v100": "首个开源 Swift 6.2 正式版：Bateman 多杯叠加引擎、CYP1A2 半衰期预设、单点快照游标 API、Swift Testing 单测与中英双语交互实验室。",
         "footer.note": "健康科普与药代动力学可视化模型，非医疗器械。",
         phase: { clear: "已清零", onset: "吸收爬坡", peak: "达峰窗口", decay: "半衰期衰减", tail: "尾段 · 低于 50 mg" },
         slopeRise: "正在吸收上升", slopePeak: "处于峰值平台", slopeFall: "正在平稳代谢",
-        above50: (n) => `高于睡眠线 +${n} mg`, below50: (n) => `低于睡眠线 ${n} mg（睡眠友好）`,
+        above50: (n) => `高于参考线 +${n} mg`, below50: (n) => `低于参考线 ${n} mg`,
         alreadyBelow: "已低于 50 mg", peakFmt: (mg, t) => `峰值 ~${mg} mg @ ${t}`, nextDay: "（次日）"
       }
     };
@@ -639,6 +642,7 @@ dC/dt = Σ Dᵢ · [kₐ / (kₐ − kₑ)] · (kₐ·e^(−kₐ·tᵢ) − kₑ
     };
 
     function fmtClock(h) {
+      h = Math.round(h * 60) / 60;
       const nextDay = h >= 24;
       const mod = ((h % 24) + 24) % 24;
       const hh = Math.floor(mod);
@@ -659,7 +663,7 @@ dC/dt = Σ Dᵢ · [kₐ / (kₐ − kₑ)] · (kₐ·e^(−kₐ·tᵢ) − kₑ
       let sum = 0;
       for (const c of cups) {
         const dt = hour - c.hour;
-        if (dt > 0 && dt <= 30) {
+        if (dt > 0 && dt <= 48) {
           const mg = c.grams * 8 * scale * (Math.exp(-ke * dt) - Math.exp(-KA * dt));
           if (mg > 0) sum += mg;
         }
@@ -673,7 +677,7 @@ dC/dt = Σ Dᵢ · [kₐ / (kₐ − kₑ)] · (kₐ·e^(−kₐ·tᵢ) − kₑ
       let sum = 0;
       for (const c of cups) {
         const dt = hour - c.hour;
-        if (dt >= 0 && dt <= 30) {
+        if (dt >= 0 && dt <= 48) {
           sum += c.grams * 8 * scale * (KA * Math.exp(-KA * dt) - ke * Math.exp(-ke * dt));
         }
       }
@@ -689,25 +693,43 @@ dC/dt = Σ Dᵢ · [kₐ / (kₐ − kₑ)] · (kₐ·e^(−kₐ·tᵢ) − kₑ
       return { peakMg, peakH };
     }
 
-    function findClearBy(startH) {
-      if (plasmaAt(startH) <= 50) return null;
-      for (let h = startH; h <= startH + 24; h += 1 / 12) {
-        if (plasmaAt(h) <= 50) return h;
-      }
-      return startH + 24;
+    // The playground schedules all cups on one day, so the last crest
+    // precedes the first 48-hour expiration.
+    function crestAfter(start, prior) {
+      const ke = Math.LN2 / halfLife;
+      const sum = k => prior.reduce((n, c) => n + c.grams * Math.exp(-k * (start - c.hour)), 0);
+      if (!prior.length) return start;
+      return start + Math.max(0, Math.log((KA * sum(KA)) / (ke * sum(ke))) / (KA - ke));
     }
 
-    function classify(mg, rate, peakMg, peakH, hour) {
-      const prior = cups.filter((c) => c.hour <= hour).sort((a, b) => a.hour - b.hour);
+    function findClearBy(start) {
+      const later = [...new Set(cups.map(c => c.hour).filter(h => h > start))].sort((a, b) => a - b);
+      let low = null;
+      for (const [i, left] of [start, ...later].entries()) {
+        const crest = crestAfter(left, cups.filter(c => c.hour <= left));
+        const top = Math.min(crest, later[i] ?? Infinity);
+        if (plasmaAt(top) > 50) low = top;
+      }
+      if (low === null) return null;
+      let high = Math.max(...cups.map(c => c.hour)) + 49;
+      for (let i = 0; i < 48; i++) {
+        const mid = (low + high) / 2;
+        if (plasmaAt(mid) > 50) low = mid;
+        else high = mid;
+      }
+      return high;
+    }
+
+    function classify(mg, rate, hour) {
+      const prior = cups.filter(c => c.hour <= hour);
       if (!prior.length) return "clear";
-      const sinceLast = (hour - prior[prior.length - 1].hour) * 60;
-      if (sinceLast <= 15 && peakMg >= 30) return "onset";
-      if (mg < 15 && rate <= 0) return "clear";
-      if (rate > 25) return "onset";
-      if (peakH !== null && Math.abs((hour - peakH) * 60) <= 22 && mg >= 40) return "peak";
-      if (rate > 0 && mg >= 15) return "onset";
-      if (mg >= 50) return "decay";
-      return "tail";
+      const latest = Math.max(...prior.map(c => c.hour));
+      const recent = prior.filter(c => latest - c.hour <= 0.25).reduce((n, c) => n + c.grams * 8, 0);
+      const crest = crestAfter(latest, prior);
+      if (recent >= 15 && hour - latest <= 0.25) return "onset";
+      if (recent >= 15 && Math.abs((hour - crest) * 60) <= 22 && mg >= 40) return "peak";
+      if (recent >= 15 && rate > 0) return "onset";
+      return mg < 15 ? "clear" : mg >= 50 ? "decay" : "tail";
     }
 
     function renderCups() {
@@ -760,8 +782,8 @@ dC/dt = Σ Dᵢ · [kₐ / (kₐ − kₑ)] · (kₐ·e^(−kₐ·tᵢ) − kₑ
       const mg = plasmaAt(cursorHour);
       const rate = rateAt(cursorHour);
       const { peakMg, peakH } = findPeak();
-      const clearH = findClearBy(Math.max(cursorHour, peakH ?? cursorHour));
-      const phase = classify(mg, rate, peakMg, peakH, cursorHour);
+      const clearH = findClearBy(cursorHour);
+      const phase = classify(mg, rate, cursorHour);
 
       document.getElementById("mTime").textContent = fmtClock(cursorHour);
       document.getElementById("mPhase").textContent = dict.phase[phase];
@@ -822,7 +844,7 @@ dC/dt = Σ Dᵢ · [kₐ / (kₐ − kₑ)] · (kₐ·e^(−kₐ·tᵢ) − kₑ
         </defs>
         ${gridSvg}
         ${xTicks}
-        <text x="${W - pR - 4}" y="${(yFor(50) - 6).toFixed(1)}" text-anchor="end" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="ui-monospace,Menlo,monospace">50 mg · Sleep</text>
+        <text x="${W - pR - 4}" y="${(yFor(50) - 6).toFixed(1)}" text-anchor="end" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="ui-monospace,Menlo,monospace">50 mg · Guide</text>
         <path d="${areaD}" fill="url(#cg)"/>
         <path d="${lineD}" fill="none" stroke="#f59e0b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
         ${cupPins}
